@@ -3,6 +3,7 @@ name = "dsci-522-group28-bank-term-deposit-predictor"
 version = "0.1.0"
 requires-python = "==3.14.4"
 dependencies = [
+    "click==8.5.1",
     "ipykernel==7.4.0",
     "jupyter==1.1.1",
     "matplotlib==3.11.2",
