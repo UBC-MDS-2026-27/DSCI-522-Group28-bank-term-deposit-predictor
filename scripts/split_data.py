@@ -1,5 +1,6 @@
 """Clean raw bank marketing data and split it into train and test CSV files."""
 
+from multiprocessing.sharedctypes import Value
 from pathlib import Path
 
 import click
@@ -12,6 +13,7 @@ def _categorical_column(
     allowed_levels: list[str],
     nullable: bool = False,
     extra_checks: list[pa.Check] | None = None,
+    threshold: float = 0.0,
 ) -> pa.Column:
     """Build a Pandera Column enforcing allowed category levels and >1 unique value."""
     checks = [
@@ -19,6 +21,12 @@ def _categorical_column(
         pa.Check(
             lambda s: s.dropna().nunique() > 1,
             error="Categorical column must contain more than one unique level.",
+        ),
+        pa.Check(
+            lambda s: s.isna().mean() <= threshold,
+            element_wise = False,
+            ignore_na = False,
+            error = f'Missingness exceeds the expected threshold of {threshold:.0%}.',
         ),
     ]
     if extra_checks:
@@ -46,16 +54,17 @@ def validate_raw_data(df: pd.DataFrame) -> pd.DataFrame:
                     "unemployed",
                 ],
                 nullable=True,
+                threshold = 0.01,
             ),
             "marital": _categorical_column(["married", "single", "divorced"]),
             "education": _categorical_column(
-                ["primary", "secondary", "tertiary"], nullable=True
+                ["primary", "secondary", "tertiary"], nullable=True, threshold = 0.05,
             ),
             "default": _categorical_column(["no", "yes"]),
             "balance": pa.Column(int, checks=pa.Check.in_range(-10000, 150000)),
             "housing": _categorical_column(["no", "yes"]),
             "loan": _categorical_column(["no", "yes"]),
-            "contact": _categorical_column(["cellular", "telephone"], nullable=True),
+            "contact": _categorical_column(["cellular", "telephone"], nullable=True, threshold = 0.30),
             "day_of_week": pa.Column(int, checks=pa.Check.in_range(1, 31)),
             "month": _categorical_column(
                 [
@@ -78,7 +87,7 @@ def validate_raw_data(df: pd.DataFrame) -> pd.DataFrame:
             "pdays": pa.Column(int, checks=pa.Check.in_range(-1, 1000)),
             "previous": pa.Column(int, checks=pa.Check.in_range(0, 300)),
             "poutcome": _categorical_column(
-                ["failure", "other", "success"], nullable=True
+                ["failure", "other", "success"], nullable=True, threshold = 0.85
             ),
             "y": _categorical_column(
                 ["no", "yes"],
@@ -93,7 +102,14 @@ def validate_raw_data(df: pd.DataFrame) -> pd.DataFrame:
                 ],
             ),
         },
+        strict = True,
+        unique_column_names= True,
         checks=[
+            pa.Check(
+                lambda df: ~df.isna().all(axis = 'columns'),
+                ignore_na = False,
+                error = 'Empty observations found in the raw dataset.',
+            ),
             pa.Check(
                 lambda data: not data.duplicated().any(),
                 error="Raw dataset contains duplicate observations.",
@@ -167,8 +183,18 @@ def validate_training_correlations(df: pd.DataFrame) -> pd.DataFrame:
 def main(raw_data: Path, out_dir: Path, test_size: float, seed: int) -> None:
     """Drop post-call duration column, stratify-split on target, and save CSVs."""
     out_dir.mkdir(parents=True, exist_ok=True)
+    
+    if raw_data.suffix.lower() != '.csv':
+        raise ValueError(f'{raw_data} is not a valid CSV file.')
+    
     bank = pd.read_csv(raw_data)
+
+    if bank.empty:
+        raise ValueError('The raw dataset is empty.')
+
     bank = validate_raw_data(bank)
+
+    click.echo('Raw data validation checks passed')
 
     bank_train, bank_test = train_test_split(
         bank.drop(columns=["duration"]),
