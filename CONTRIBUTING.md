@@ -122,7 +122,7 @@ Follow [How to run the analysis](README.md#how-to-run-the-analysis) to set up yo
 
 ### Republish the report
 
-Rerender the report using the [README instructions](README.md#3-render-the-report). From the repository root, copy the newly rendered HTML to the file served by GitHub Pages.
+Rerender the report using the [README instructions](README.md#4-render-the-report). From the repository root, copy the newly rendered HTML to the file served by GitHub Pages.
 
 ```bash
 cp reports/bank_term_deposit_predictor.html docs/index.html
