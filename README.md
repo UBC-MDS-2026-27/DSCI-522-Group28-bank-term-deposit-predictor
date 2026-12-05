@@ -60,17 +60,15 @@ Finally, fit the logistic regression model, evaluate it against the majority-cla
 docker compose run --rm analysis-env uv run python scripts/fit_and_evaluate.py --train-data data/processed/bank_train.csv --test-data data/processed/bank_test.csv --out-dir results --seed 522
 ```
 
-### 3. Render the report
+### 4. Render the report
 
-From the same directory, run the analysis and render the report.
+From the same directory, render the Quarto report using the outputs saved in `results/`:
 
 ```bash
 docker compose run --rm analysis-env uv run quarto render
 ```
 
-Rendering needs an internet connection to download the Bank Marketing dataset from the UCI Machine Learning Repository. It saves the raw data to `data/raw/bank_marketing.csv` and the training and test splits to `data/processed/`.
-
-Open `reports/bank_term_deposit_predictor.html` in your browser to view the report. The `--rm` option removes the container automatically when the command finishes.
+Open `reports/bank_term_deposit_predictor.html` in your browser to view the report.
 
 If you want to make changes to the project, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
