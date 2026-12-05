@@ -32,6 +32,34 @@ From the project directory, run:
 docker compose pull
 ```
 
+### 3. Run the analysis scripts
+
+Run the four analysis scripts in order from the project directory. Each command uses the `--rm` option to remove the container automatically when it finishes.
+
+First, download the Bank Marketing dataset from the UCI Machine Learning Repository (this step requires an internet connection) and save it to `data/raw/bank_marketing.csv`:
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/download_data.py --dataset-id 222 --write-to data/raw/bank_marketing.csv
+```
+
+Next, validate the raw data and split it into training and test sets:
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/split_data.py --raw-data data/raw/bank_marketing.csv --out-dir data/processed --test-size 0.2 --seed 522
+```
+
+Then, generate the exploratory tables and figure from the training data and save them to `results/`:
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/eda.py --training-data data/processed/bank_train.csv --out-dir results
+```
+
+Finally, fit the logistic regression model, evaluate it against the majority-class baseline on the test set, and save the model, metrics tables, and confusion matrix figure to `results/`:
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/fit_and_evaluate.py --train-data data/processed/bank_train.csv --test-data data/processed/bank_test.csv --out-dir results --seed 522
+```
+
 ### 3. Render the report
 
 From the same directory, run the analysis and render the report.
