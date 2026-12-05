@@ -10,146 +10,28 @@ jupyter: python3
 ```{python}
 #| include: false
 
-from pathlib import Path
 import pandas as pd
-from ucimlrepo import fetch_ucirepo
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import f1_score, precision_score, recall_score
-from sklearn.compose import ColumnTransformer
-from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
-import matplotlib.pyplot as plt
-from sklearn.metrics import ConfusionMatrixDisplay, confusion_matrix
-```
 
-```{python}
-#| include: false
+bank = pd.read_csv("../data/raw/bank_marketing.csv")
+eda_metrics = pd.read_csv("../results/eda_metrics.csv").iloc[0]
+test_performance = pd.read_csv("../results/test_performance.csv").set_index("Model")
+test_metrics = pd.read_csv("../results/test_metrics.csv").iloc[0]
 
-# Create folders if they don't exist
-raw_dir = Path("../data/raw")
-raw_dir.mkdir(parents=True, exist_ok=True)
-Path("../data/processed").mkdir(parents=True, exist_ok=True)
-
-# Download bank marketing data
-bank_marketing = fetch_ucirepo(id=222)
-
-# join feature and target columns
-bank = pd.concat(
-    [bank_marketing.data.features, bank_marketing.data.targets],
-    axis=1,
-)
-
-# Save the raw data
-bank.to_csv(raw_dir / "bank_marketing.csv", index=False)
-```
-
-```{python}
-#| include: false
-
-# Keep the raw data for inspection and exclude call duration from the split.
-bank = pd.read_csv(raw_dir / "bank_marketing.csv")
 test_fraction = 0.2
-bank_train, bank_test = train_test_split(
-    bank.drop(columns=["duration"]),
-    test_size=test_fraction,
-    stratify=bank["y"],
-    random_state=522,
-)
+baseline_scores = test_performance.loc["Majority-class baseline"]
+model_scores = test_performance.loc["Logistic regression"]
 
-# save the split data
-bank_train.to_csv("../data/processed/bank_train.csv", index=False)
-bank_test.to_csv("../data/processed/bank_test.csv", index=False)
-```
+training_rows = int(eda_metrics["training_rows"])
+training_subscribers = int(eda_metrics["training_subscribers"])
+training_subscription_rate = eda_metrics["training_subscription_rate"]
+baseline_training_accuracy = eda_metrics["baseline_training_accuracy"]
+prior_contact_rate = eda_metrics["prior_contact_rate"]
+no_prior_contact_rate = eda_metrics["no_prior_contact_rate"]
 
-```{python}
-#| include: false
-
-numeric_predictors = [
-    "age",
-    "balance",
-    "pdays",
-    "previous",
-]
-
-categorical_predictors = [
-    "job",
-    "marital",
-    "education",
-    "default",
-    "housing",
-    "loan",
-    "poutcome",
-]
-
-predictor_columns = numeric_predictors + categorical_predictors
-
-X_train = bank_train[predictor_columns]
-y_train = bank_train["y"]
-```
-
-```{python}
-#| include: false
-
-class_counts = y_train.value_counts().reindex(["yes", "no"], fill_value=0)
-training_subscribers = class_counts["yes"]
-training_subscription_rate = training_subscribers / len(y_train)
-majority_label = y_train.value_counts().idxmax()
-baseline_training_accuracy = class_counts[majority_label] / len(y_train)
-
-def metrics(y_true, y_pred):
-    return {
-        "F1": f1_score(y_true, y_pred, pos_label="yes", zero_division=0),
-        "Precision": precision_score(
-            y_true, y_pred, pos_label="yes", zero_division=0
-        ),
-        "Recall": recall_score(
-            y_true, y_pred, pos_label="yes", zero_division=0
-        ),
-    }
-```
-
-```{python}
-#| include: false
-
-categorical_preprocessor = make_pipeline(
-    SimpleImputer(strategy="constant", fill_value="missing"),
-    OneHotEncoder(handle_unknown="ignore"),
-)
-
-preprocessor = ColumnTransformer(
-    transformers=[
-        ("numeric", StandardScaler(), numeric_predictors),
-        ("categorical", categorical_preprocessor, categorical_predictors),
-    ]
-)
-
-model = make_pipeline(
-    preprocessor,
-    LogisticRegression(max_iter=1000),
-)
-
-model.fit(X_train, y_train)
-```
-
-```{python}
-#| include: false
-
-X_test = bank_test[predictor_columns]
-y_test = bank_test["y"]
-
-baseline_predictions = [majority_label] * len(y_test)
-model_predictions = model.predict(X_test)
-
-baseline_scores = metrics(y_test, baseline_predictions)
-model_scores = metrics(y_test, model_predictions)
-
-class_labels = ["no", "yes"]
-test_confusion = confusion_matrix(y_test, model_predictions, labels=class_labels)
-_, _, missed_subscribers, identified_subscribers = test_confusion.ravel()
-actual_subscribers = identified_subscribers + missed_subscribers
-missed_subscription_rate = 1 - model_scores["Recall"]
+identified_subscribers = int(test_metrics["identified_subscribers"])
+missed_subscribers = int(test_metrics["missed_subscribers"])
+actual_subscribers = int(test_metrics["actual_subscribers"])
+missed_subscription_rate = test_metrics["missed_subscription_rate"]
 ```
 
 # Summary
@@ -172,7 +54,7 @@ campaign. The columns include client details (e.g., age, job, education),
 details about the contact (e.g., contact type, month, duration), and whether
 the client subscribed to a term deposit (yes or no).
 
-Rendering the report downloads the data and saves a raw copy in `data/raw/`.
+The analysis scripts download the data and save a raw copy in `data/raw/`.
 
 ```{python}
 bank.head()
@@ -199,55 +81,22 @@ of prediction.
 
 ### Training data exploration
 
-@tbl-training-summary shows that the training set contains `{python} f"{len(y_train):,}"` clients, of whom `{python} f"{training_subscribers:,}"` (`{python} f"{training_subscription_rate:.1%}"`) subscribed to a term deposit. The table also summarizes missing values by predictor. The missing-value rows below include only predictors with at least one missing value, and their percentages use all training rows as the denominator.
+@tbl-training-summary shows that the training set contains `{python} f"{training_rows:,}"` clients, of whom `{python} f"{training_subscribers:,}"` (`{python} f"{training_subscription_rate:.1%}"`) subscribed to a term deposit. The table also summarizes missing values by predictor. The missing-value rows below include only predictors with at least one missing value, and their percentages use all training rows as the denominator.
 
 ```{python}
 #| label: tbl-training-summary
 #| tbl-cap: "Subscription counts and missing predictor values in the training set."
 #| echo: false
 
-subscription_counts = class_counts.rename(index={"yes": "Subscribed (yes)", "no": "Did not subscribe (no)"})
-
-missing_counts = X_train.isna().sum()
-missing_counts = missing_counts[missing_counts.gt(0)].sort_values(ascending=False)
-missing_counts.index = "Missing " + missing_counts.index
-
-training_summary = pd.concat([subscription_counts, missing_counts]).rename("Count").to_frame()
-training_summary.index.name = "Measure"
-training_summary["Percent of training rows"] = (
-    training_summary["Count"].div(len(y_train)).mul(100).round(1)
-)
-training_summary.reset_index()
+training_summary = pd.read_csv("../results/training_summary.csv")
+training_summary
 ```
 
 We compare subscription rates for clients with and without previous campaign contact to explore whether contact history is associated with subscription.
 
-```{python}
-#| label: fig-training-subscription
-#| fig-cap: "Term-deposit subscription rates by previous campaign contact in the training set."
+![Term-deposit subscription rates by previous campaign contact in the training set.](../results/training_subscription.png){#fig-training-subscription}
 
-prior_contact = bank_train["previous"].gt(0).map({
-    False: "No prior contact",
-    True: "Prior contact",
-})
-
-subscription_rates = (
-    bank_train["y"].eq("yes")
-    .groupby(prior_contact)
-    .mean()
-    .mul(100)
-)
-
-fig, ax = plt.subplots(figsize=(6, 4))
-bars = ax.bar(subscription_rates.index, subscription_rates.values)
-ax.bar_label(bars, fmt="%.1f%%", padding=3)
-ax.set_xlabel("Previous campaign contact")
-ax.set_ylabel("Clients who subscribed (%)")
-ax.set_ylim(0, subscription_rates.max() * 1.2)
-plt.show()
-```
-
-In the training set, the subscription rate was `{python} f"{subscription_rates['Prior contact']:.1f}%"` for clients with prior campaign contact and `{python} f"{subscription_rates['No prior contact']:.1f}%"` for clients without prior contact (@fig-training-subscription). This difference suggests that contact history may help predict subscription before the first call of the current campaign.
+In the training set, the subscription rate was `{python} f"{prior_contact_rate:.1f}%"` for clients with prior campaign contact and `{python} f"{no_prior_contact_rate:.1f}%"` for clients without prior contact (@fig-training-subscription). This difference suggests that contact history may help predict subscription before the first call of the current campaign.
 
 ### Baseline and evaluation metrics
 
@@ -266,28 +115,17 @@ The pipeline standardizes the numeric predictors, replaces missing categorical v
 ```{python}
 #| label: tbl-test-performance
 #| tbl-cap: "F1, precision, and recall for the subscription class on the held-out test set."
+#| echo: false
 
-test_results = pd.DataFrame(
-    [baseline_scores, model_scores],
-    index=pd.Index(["Majority-class baseline", "Logistic regression"], name="Model"),
-)
-test_results.round(3)
+test_results = pd.read_csv("../results/test_performance.csv")
+test_results
 ```
 
 The majority-class baseline predicts no subscription for every client, giving it an F1 score of `{python} f"{baseline_scores['F1']:.3f}"` and a recall of `{python} f"{baseline_scores['Recall']:.1%}"`. It made no positive predictions, so the table uses zero for its undefined precision.
 
 @tbl-test-performance compares logistic regression with the majority-class baseline. Logistic regression achieves an F1 score of `{python} f"{model_scores['F1']:.3f}"`, compared with `{python} f"{baseline_scores['F1']:.3f}"` for the majority-class baseline. Of the clients predicted to subscribe, `{python} f"{model_scores['Precision']:.1%}"` actually subscribed. The model identified `{python} f"{identified_subscribers:,}"` of the `{python} f"{actual_subscribers:,}"` actual subscribers, giving it a recall of `{python} f"{model_scores['Recall']:.1%}"`. The confusion matrix (@fig-test-confusion) shows that the remaining `{python} f"{missed_subscribers:,}"` subscribers were classified as non-subscribers.
 
-```{python}
-#| label: fig-test-confusion
-#| fig-cap: "Logistic regression predictions on the held-out test set."
-
-ConfusionMatrixDisplay(
-    confusion_matrix=test_confusion,
-    display_labels=["No subscription", "Subscription"],
-).plot(cmap="Blues", colorbar=False)
-plt.show()
-```
+![Logistic regression predictions on the held-out test set.](../results/test_confusion.png){#fig-test-confusion}
 
 # Discussion
 
