@@ -53,12 +53,14 @@ def validate_raw_data(df: pd.DataFrame) -> pd.DataFrame:
                     "unemployed",
                 ],
                 nullable=True,
+                # Baseline missingness is ~0.6%; 1% cap catches unexpected data corruption
                 threshold=0.01,
             ),
             "marital": _categorical_column(["married", "single", "divorced"]),
             "education": _categorical_column(
                 ["primary", "secondary", "tertiary"],
                 nullable=True,
+                # Baseline missingness is ~4.1%; 5% cap allows normal "unknown" entries
                 threshold=0.05,
             ),
             "default": _categorical_column(["no", "yes"]),
@@ -66,7 +68,10 @@ def validate_raw_data(df: pd.DataFrame) -> pd.DataFrame:
             "housing": _categorical_column(["no", "yes"]),
             "loan": _categorical_column(["no", "yes"]),
             "contact": _categorical_column(
-                ["cellular", "telephone"], nullable=True, threshold=0.30
+                ["cellular", "telephone"],
+                nullable=True,
+                # Baseline missingness is ~28.8%; 30% cap allows expected missing contact info
+                threshold=0.30
             ),
             "day_of_week": pa.Column(int, checks=pa.Check.in_range(1, 31)),
             "month": _categorical_column(
@@ -90,7 +95,10 @@ def validate_raw_data(df: pd.DataFrame) -> pd.DataFrame:
             "pdays": pa.Column(int, checks=pa.Check.in_range(-1, 1000)),
             "previous": pa.Column(int, checks=pa.Check.in_range(0, 300)),
             "poutcome": _categorical_column(
-                ["failure", "other", "success"], nullable=True, threshold=0.85
+                ["failure", "other", "success"],
+                nullable=True
+                # Baseline missingness is ~81.7% (most clients had no prior campaign); 85% cap flags anomalous drops
+                threshold=0.85
             ),
             "y": _categorical_column(
                 ["no", "yes"],
