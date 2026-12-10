@@ -32,49 +32,42 @@ From the project directory, run:
 docker compose pull
 ```
 
-### 3. Run the analysis scripts
+### 3. Run the entire analysis
 
-Run the four analysis scripts in order from the project directory. Each command uses the `--rm` option to remove the container automatically when it finishes.
-
-First, download the Bank Marketing dataset from the UCI Machine Learning Repository (this step requires an internet connection) and save it to `data/raw/bank_marketing.csv`:
+Run the following command to execute the entire analysis pipeline inside the Docker container.
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/download_data.py --dataset-id 222 --write-to data/raw/bank_marketing.csv
+docker compose run --rm analysis-env make all
 ```
+This command uses the Makefile to download the Bank Marketing dataset, validate and split the raw data into training and testing sets, perform EDA, fit and evaluate the logistic regression model, render Quarto report, and finally publish the rendered report to `docs/index.html`. Internet is required to download the dataset.
 
-Next, validate the raw data and split it into training and test sets:
+The Makefile tracks file dependencies so that individual analysis steps are run only when their input files or scripts have changed.
+
+The `--rm` option removes the container automatically when command finishes.
+
+
+### 4. Reproduce the analysis from scratch
+
+To remove all generated data, analysis results, and the rendered report, run:
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/split_data.py --raw-data data/raw/bank_marketing.csv --out-dir data/processed --test-size 0.2 --seed 522
+docker compose run --rm analysis-env make clean
 ```
 
-Then, generate the exploratory tables and figure from the training data and save them to `results/`:
+The `docs/` directory is preserved so the report remains available on Github Pages.
+
+To reproduce the entire analysis from scratch, run:
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/eda.py --training-data data/processed/bank_train.csv --out-dir results
+docker compose run --rm analysis-env make all
 ```
 
-Finally, fit the logistic regression model, evaluate it against the majority-class baseline on the test set, and save the model, metrics tables, and confusion matrix figure to `results/`:
-
-```bash
-docker compose run --rm analysis-env uv run python scripts/fit_and_evaluate.py --train-data data/processed/bank_train.csv --test-data data/processed/bank_test.csv --out-dir results --seed 522
-```
-
-### 4. Render the report
-
-From the same directory, render the Quarto report using the outputs saved in `results/`:
-
-```bash
-docker compose run --rm analysis-env uv run quarto render
-```
-
-Open `reports/bank_term_deposit_predictor.html` in your browser to view the report.
 
 If you want to make changes to the project, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Dependencies
 
-Docker runs the analysis in an image built from the [Dockerfile](Dockerfile). The image includes Python, uv, and Quarto. The Python packages are declared in [pyproject.toml](pyproject.toml) and pinned in [uv.lock](uv.lock).
+Docker runs the analysis in an image built from the [Dockerfile](Dockerfile). The image includes Python, uv, Quarto, and GNU Make 4.3. The Python packages are declared in [pyproject.toml](pyproject.toml) and pinned in [uv.lock](uv.lock).
 
 
 ## Licenses
@@ -83,7 +76,7 @@ Code and software are covered by the MIT License, while the report and documenta
 
 
 ## AI use statement:
-We used ChatGPT 6.0 to assist with uv, Quarto, and examples for `CODE_OF_CONDUCT.md`, as well as to draft the structure and base text of `CONTRIBUTING.md` and `LICENSE.md`. For example, we asked it for Code of Conduct examples and for summaries of similar prior projects. All AI-generated changes were reviewed, tested, and edited by our members, who take full responsibility for the content of the repository.
+We used ChatGPT 6.0 to assist with uv, Quarto, and examples for `CODE_OF_CONDUCT.md`, as well as to draft the structure and base text of `CONTRIBUTING.md`, `LICENSE.md`, and `Makefile`. For example, we asked it for Code of Conduct examples and for summaries of similar prior projects. All AI-generated changes were reviewed, tested, and edited by our members, who take full responsibility for the content of the repository.
 
 Example AI Prompt:
    - Provide me with some Code of Conduct example, for references to our project.
