@@ -17,6 +17,7 @@ cd DSCI-522-Group28-bank-term-deposit-predictor
 ```
 
 ### 1. Set up your SSH key
+SSH key is needed only for the remote Positron/container workflow
 
 If you don't already have an SSH key at `~/.ssh/id_ed25519.pub`, run the following command and press Enter to accept the default location:
 
