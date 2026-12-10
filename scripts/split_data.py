@@ -1,6 +1,5 @@
 """Clean raw bank marketing data and split it into train and test CSV files."""
 
-from multiprocessing.sharedctypes import Value
 from pathlib import Path
 
 import click
