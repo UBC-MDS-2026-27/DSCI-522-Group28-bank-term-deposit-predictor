@@ -21,8 +21,11 @@ affiliations:
       state: BC
       country: Canada
 
-date: "2026/11/19"
+date: today
 jupyter: python3
+format:
+  html: default
+  typst: default
 ---
 
 <!-- Run the analysis before Summary so inline expressions have their values. -->
