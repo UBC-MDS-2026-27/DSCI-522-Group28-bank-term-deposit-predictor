@@ -1,6 +1,26 @@
 ---
 title: "Predicting Bank Term Deposit Subscription"
-author: "Du Du, Indervir Dhillon, Rohit Bansal, Kshitij Agarwal"
+author: 
+- name: Du Du
+  affiliation:
+    - ref: ubc
+- name: Indervir Dhillon
+  affiliation:
+    - ref: ubc
+- name: Rohit Bansal
+  affiliation:
+    - ref: ubc
+- name: Kshitij Agarwal
+  affiliation:
+    - ref: ubc
+
+affiliations:
+    - id: ubc
+      name: "Master of Data Science, University of British Columbia"
+      city: Vancouver
+      state: BC
+      country: Canada
+
 date: "2026/11/19"
 jupyter: python3
 ---
