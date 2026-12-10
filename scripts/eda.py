@@ -5,6 +5,11 @@ from pathlib import Path
 import click
 import matplotlib.pyplot as plt
 import pandas as pd
+import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.split_features_target import split_features_target
 
 
 @click.command()
@@ -38,8 +43,7 @@ def main(training_data: Path, out_dir: Path) -> None:
         "poutcome",
     ]
     predictor_columns = numeric_predictors + categorical_predictors
-    X_train = bank_train[predictor_columns]
-    y_train = bank_train["y"]
+    X_train, y_train = split_features_target(bank_train, predictor_columns)
 
     # 1. Training summary table (class counts + missing predictor counts)
     class_counts = y_train.value_counts().reindex(["yes", "no"], fill_value=0)
@@ -58,13 +62,13 @@ def main(training_data: Path, out_dir: Path) -> None:
     training_summary["Percent of training rows"] = (
         training_summary["Count"].div(len(y_train)).mul(100).round(1)
     )
-    training_summary.reset_index().to_csv(
-        out_dir / "training_summary.csv", index=False
-    )
+    training_summary.reset_index().to_csv(out_dir / "training_summary.csv", index=False)
 
     # 2. Subscription rates by previous campaign contact (bar chart)
-    prior_contact = bank_train["previous"].gt(0).map(
-        {False: "No prior contact", True: "Prior contact"}
+    prior_contact = (
+        bank_train["previous"]
+        .gt(0)
+        .map({False: "No prior contact", True: "Prior contact"})
     )
     subscription_rates = (
         bank_train["y"].eq("yes").groupby(prior_contact).mean().mul(100)
@@ -92,9 +96,7 @@ def main(training_data: Path, out_dir: Path) -> None:
                     class_counts[majority_label] / len(y_train)
                 ),
                 "prior_contact_rate": float(subscription_rates["Prior contact"]),
-                "no_prior_contact_rate": float(
-                    subscription_rates["No prior contact"]
-                ),
+                "no_prior_contact_rate": float(subscription_rates["No prior contact"]),
             }
         ]
     )
