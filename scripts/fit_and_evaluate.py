@@ -6,6 +6,8 @@ import pickle
 import click
 import matplotlib.pyplot as plt
 import pandas as pd
+import os
+import sys
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
@@ -19,14 +21,15 @@ from sklearn.metrics import (
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.split_features_target import split_features_target
+
 
 def compute_metrics(y_true: pd.Series, y_pred: list | pd.Series) -> dict[str, float]:
     """Return F1, precision, and recall for the positive 'yes' class."""
     return {
         "F1": f1_score(y_true, y_pred, pos_label="yes", zero_division=0),
-        "Precision": precision_score(
-            y_true, y_pred, pos_label="yes", zero_division=0
-        ),
+        "Precision": precision_score(y_true, y_pred, pos_label="yes", zero_division=0),
         "Recall": recall_score(y_true, y_pred, pos_label="yes", zero_division=0),
     }
 
@@ -78,10 +81,8 @@ def main(train_data: Path, test_data: Path, out_dir: Path, seed: int) -> None:
     ]
     predictor_columns = numeric_predictors + categorical_predictors
 
-    X_train = bank_train[predictor_columns]
-    y_train = bank_train["y"]
-    X_test = bank_test[predictor_columns]
-    y_test = bank_test["y"]
+    X_train, y_train = split_features_target(bank_train, predictor_columns)
+    X_test, y_test = split_features_target(bank_test, predictor_columns)
 
     categorical_preprocessor = make_pipeline(
         SimpleImputer(strategy="constant", fill_value="missing"),
@@ -111,7 +112,9 @@ def main(train_data: Path, test_data: Path, out_dir: Path, seed: int) -> None:
 
     test_results = pd.DataFrame(
         [baseline_scores, model_scores],
-        index=pd.Index(["Majority-class baseline", "Logistic regression"], name="Model"),
+        index=pd.Index(
+            ["Majority-class baseline", "Logistic regression"], name="Model"
+        ),
     ).round(3)
     test_results.reset_index().to_csv(out_dir / "test_performance.csv", index=False)
 
