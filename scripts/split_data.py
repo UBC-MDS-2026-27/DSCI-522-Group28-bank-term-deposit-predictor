@@ -96,7 +96,7 @@ def validate_raw_data(df: pd.DataFrame) -> pd.DataFrame:
             "previous": pa.Column(int, checks=pa.Check.in_range(0, 300)),
             "poutcome": _categorical_column(
                 ["failure", "other", "success"],
-                nullable=True
+                nullable=True,
                 # Baseline missingness is ~81.7% (most clients had no prior campaign); 85% cap flags anomalous drops
                 threshold=0.85
             ),
