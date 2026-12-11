@@ -1,7 +1,7 @@
 # All Target
 all: results/bank_model.pickle publish
 
-.PHONY: all clean publish
+.PHONY: all clean publish validate
 
 # Download the Bank Marketing dataset
 data/raw/bank_marketing.csv: scripts/download_data.py
@@ -9,8 +9,15 @@ data/raw/bank_marketing.csv: scripts/download_data.py
 		--dataset-id 222 \
 		--write-to data/raw/bank_marketing.csv
 
+# Validate the raw dataset and training correlations
+validate: data/raw/bank_marketing.csv scripts/validation.py
+	uv run python scripts/validation.py \
+		--raw-data data/raw/bank_marketing.csv \
+		--test-size 0.2 \
+		--seed 522
+
 # Validate, clean, and split the raw data
-data/processed/bank_train.csv data/processed/bank_test.csv &: data/raw/bank_marketing.csv scripts/split_data.py
+data/processed/bank_train.csv data/processed/bank_test.csv &: data/raw/bank_marketing.csv scripts/split_data.py scripts/validation.py
 	uv run python scripts/split_data.py \
 		--raw-data data/raw/bank_marketing.csv \
 		--out-dir data/processed \
