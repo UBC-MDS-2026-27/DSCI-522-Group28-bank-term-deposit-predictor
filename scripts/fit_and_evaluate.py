@@ -11,27 +11,13 @@ import sys
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import (
-    ConfusionMatrixDisplay,
-    confusion_matrix,
-    f1_score,
-    precision_score,
-    recall_score,
-)
+from sklearn.metrics import ConfusionMatrixDisplay, confusion_matrix
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.compute_metrics import compute_metrics
 from src.split_features_target import split_features_target
-
-
-def compute_metrics(y_true: pd.Series, y_pred: list | pd.Series) -> dict[str, float]:
-    """Return F1, precision, and recall for the positive 'yes' class."""
-    return {
-        "F1": f1_score(y_true, y_pred, pos_label="yes", zero_division=0),
-        "Precision": precision_score(y_true, y_pred, pos_label="yes", zero_division=0),
-        "Recall": recall_score(y_true, y_pred, pos_label="yes", zero_division=0),
-    }
 
 
 @click.command()
