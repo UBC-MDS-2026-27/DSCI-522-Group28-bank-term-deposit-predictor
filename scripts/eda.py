@@ -64,22 +64,41 @@ def main(training_data: Path, out_dir: Path) -> None:
     )
     training_summary.reset_index().to_csv(out_dir / "training_summary.csv", index=False)
 
-    # 2. Subscription rates by previous campaign contact (bar chart)
+    # 2. Subscription rates by prior contact (saved as scalar metrics) and by occupation (bar chart)
     prior_contact = (
         bank_train["previous"]
         .gt(0)
         .map({False: "No prior contact", True: "Prior contact"})
     )
-    subscription_rates = (
+    prior_contact_rates = (
         bank_train["y"].eq("yes").groupby(prior_contact).mean().mul(100)
     )
 
-    fig, ax = plt.subplots(figsize=(6, 4))
-    bars = ax.bar(subscription_rates.index, subscription_rates.values)
-    ax.bar_label(bars, fmt="%.1f%%", padding=3)
-    ax.set_xlabel("Previous campaign contact")
-    ax.set_ylabel("Clients who subscribed (%)")
-    ax.set_ylim(0, subscription_rates.max() * 1.2)
+    overall_rate_pct = float(bank_train["y"].eq("yes").mean() * 100)
+    job_series = bank_train["job"].fillna("Unknown")
+    job_rates = (
+        bank_train["y"]
+        .eq("yes")
+        .groupby(job_series)
+        .mean()
+        .mul(100)
+        .sort_values(ascending=True)
+    )
+
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    bars = ax.barh(job_rates.index, job_rates.values)
+    ax.axvline(
+        overall_rate_pct,
+        color="crimson",
+        linestyle="--",
+        linewidth=1.2,
+        label=f"Overall average ({overall_rate_pct:.1f}%)",
+    )
+    ax.bar_label(bars, fmt="%.1f%%", padding=3, fontsize=8)
+    ax.set_xlabel("Clients who subscribed (%)")
+    ax.set_ylabel("Client occupation")
+    ax.set_xlim(0, job_rates.max() * 1.18)
+    ax.legend(loc="lower right", frameon=False)
     fig.tight_layout()
     fig.savefig(out_dir / "training_subscription.png", dpi=300)
     plt.close(fig)
@@ -95,8 +114,12 @@ def main(training_data: Path, out_dir: Path) -> None:
                 "baseline_training_accuracy": (
                     class_counts[majority_label] / len(y_train)
                 ),
-                "prior_contact_rate": float(subscription_rates["Prior contact"]),
-                "no_prior_contact_rate": float(subscription_rates["No prior contact"]),
+                "prior_contact_rate": float(prior_contact_rates["Prior contact"]),
+                "no_prior_contact_rate": float(prior_contact_rates["No prior contact"]),
+                "top_job": str(job_rates.index[-1]),
+                "top_job_rate": float(job_rates.iloc[-1]),
+                "lowest_job": str(job_rates.index[0]),
+                "lowest_job_rate": float(job_rates.iloc[0]),
             }
         ]
     )

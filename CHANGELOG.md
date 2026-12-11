@@ -21,3 +21,23 @@
   - **Source**: Peer review (https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/30#issuecomment-7602350278)
   - **Change**: Added UBC MDS affiliations for all four authors in `reports/bank_term_deposit_predictor.qmd` YAML header.
   - **Evidence**: [PR #103](https://github.com/UBC-MDS-2026-27/DSCI-522-Group28-bank-term-deposit-predictor/pull/103/changes)
+
+- **Feedback**: Add a dedicated validation file for all data validations (following the breast cancer predictor template's `validate_split_data.py`) and add comments explaining every validation check.
+  - **Source**: TA feedback
+  - **Change**: Extracted all 11 Pandera data validation checks (raw data checks 1–9 and training correlation checks 10–11) into `scripts/validation.py` with explanatory comments for each check, updated `scripts/split_data.py` to import and call the validation functions, and added a `validate` target to `Makefile`.
+  - **Evidence**: [PR #111](https://github.com/UBC-MDS-2026-27/DSCI-522-Group28-bank-term-deposit-predictor/pull/111), [commit 95a1eda](https://github.com/UBC-MDS-2026-27/DSCI-522-Group28-bank-term-deposit-predictor/commit/95a1eda), [`scripts/validation.py`](scripts/validation.py)
+
+- **Feedback**: Include a console message during the validation process confirming all checks passed even when no data anomalies occur, to help users reproducing the analysis.
+  - **Source**: Peer review (`MisShenanigans`)
+  - **Change**: Updated `scripts/split_data.py` and `scripts/validation.py` to print `"All data validation checks (1-11) passed; the data is valid."` after both raw data and training correlation checks succeed.
+  - **Evidence**: [commit bb14388](https://github.com/UBC-MDS-2026-27/DSCI-522-Group28-bank-term-deposit-predictor/commit/bb14388), [`scripts/split_data.py#L52-L63`](scripts/split_data.py#L52-L63), [`scripts/validation.py#L290-L292`](scripts/validation.py#L290-L292)
+
+- **Feedback**: Replace the two-bar Figure 1 (prior contact vs. no prior contact) with concise text or a table, and add a more informative graph for context.
+  - **Source**: Peer review (`MisShenanigans`)
+  - **Change**: Summarized the prior-contact comparison in two sentences in `reports/bank_term_deposit_predictor.qmd` (populated via inline code from `results/eda_metrics.csv`) and updated `scripts/eda.py` so Figure 1 (`results/training_subscription.png`) shows term-deposit subscription rates across client occupations (`job`) with percentage labels and a dashed overall-average reference line.
+  - **Evidence**: [commit bb14388](https://github.com/UBC-MDS-2026-27/DSCI-522-Group28-bank-term-deposit-predictor/commit/bb14388), [`scripts/eda.py#L67-L114`](scripts/eda.py#L67-L114), [`reports/bank_term_deposit_predictor.qmd#L112-L120`](reports/bank_term_deposit_predictor.qmd#L112-L120)
+
+- **Feedback**: Make the report writing more engaging and interesting for the reader.
+  - **Source**: Peer review (`MisShenanigans`)
+  - **Change**: Revised the Summary, Introduction, Training Data Exploration, and Discussion sections in `reports/bank_term_deposit_predictor.qmd` to highlight practical telemarketing stakes (call-center capacity, wasted outreach, and precision–recall trade-offs) while preserving all inline metrics, cross-references, and BibTeX citations.
+  - **Evidence**: [commit bb14388](https://github.com/UBC-MDS-2026-27/DSCI-522-Group28-bank-term-deposit-predictor/commit/bb14388), [`reports/bank_term_deposit_predictor.qmd`](reports/bank_term_deposit_predictor.qmd)

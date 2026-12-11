@@ -63,6 +63,20 @@ To reproduce the entire analysis from scratch, run:
 docker compose run --rm analysis-env make all
 ```
 
+### 5. Run the test suite
+
+To run the `pytest` unit tests for the `src/` helper functions inside the Docker container, run:
+
+```bash
+docker compose run --rm analysis-env uv run pytest
+```
+
+You can also run the same test suite via the Makefile:
+
+```bash
+docker compose run --rm analysis-env make test
+```
+
 
 If you want to make changes to the project, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
