@@ -1,7 +1,6 @@
 """Generate exploratory summary tables and figures from the training data."""
 
 from pathlib import Path
-
 import click
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -10,7 +9,7 @@ import sys
 
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from src.split_features_target import split_features_target
-
+from src.calculate_subscription_rates import calculate_subscription_rates
 
 @click.command()
 @click.option(
@@ -65,14 +64,7 @@ def main(training_data: Path, out_dir: Path) -> None:
     training_summary.reset_index().to_csv(out_dir / "training_summary.csv", index=False)
 
     # 2. Subscription rates by prior contact (saved as scalar metrics) and by occupation (bar chart)
-    prior_contact = (
-        bank_train["previous"]
-        .gt(0)
-        .map({False: "No prior contact", True: "Prior contact"})
-    )
-    prior_contact_rates = (
-        bank_train["y"].eq("yes").groupby(prior_contact).mean().mul(100)
-    )
+    prior_contact_rates = calculate_subscription_rates(bank_train)
 
     overall_rate_pct = float(bank_train["y"].eq("yes").mean() * 100)
     job_series = bank_train["job"].fillna("Unknown")
