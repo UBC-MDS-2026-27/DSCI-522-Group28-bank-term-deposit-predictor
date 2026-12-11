@@ -38,9 +38,10 @@ results/bank_model.pickle results/test_performance.csv results/test_metrics.csv 
 		--out-dir results \
 		--seed 522
 
-# Render Quarto report
-reports/bank_term_deposit_predictor.html: \
+# Render Quarto report (HTML and PDF)
+reports/bank_term_deposit_predictor.html reports/bank_term_deposit_predictor.pdf &: \
 	reports/bank_term_deposit_predictor.qmd \
+	reports/references.bib \
 	_quarto.yml \
 	data/raw/bank_marketing.csv \
 	results/training_summary.csv \
@@ -68,5 +69,6 @@ clean:
 	rm -f data/processed/bank_test.csv
 	rm -rf results/
 	rm -f reports/bank_term_deposit_predictor.html
+	rm -f reports/bank_term_deposit_predictor.pdf
 	rm -rf reports/bank_term_deposit_predictor_files/
 	rm -rf .quarto/
