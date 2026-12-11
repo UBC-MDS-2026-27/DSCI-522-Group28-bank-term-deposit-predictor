@@ -51,7 +51,7 @@ def main(raw_data: Path, out_dir: Path, test_size: float, seed: int) -> None:
 
     bank = load_and_validate_raw_csv(raw_data)
     bank = validate_raw_data(bank)
-    click.echo("Raw data validation checks passed")
+    click.echo("Raw data validation checks (1-9) passed.")
 
     bank_train, bank_test = train_test_split(
         bank.drop(columns=["duration"]),
@@ -60,6 +60,7 @@ def main(raw_data: Path, out_dir: Path, test_size: float, seed: int) -> None:
         random_state=seed,
     )
     bank_train = validate_training_correlations(bank_train)
+    click.echo("All data validation checks (1-11) passed; the data is valid.")
 
     train_path = out_dir / "bank_train.csv"
     test_path = out_dir / "bank_test.csv"

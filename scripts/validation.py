@@ -289,6 +289,7 @@ def main(raw_data: Path, test_size: float, seed: int) -> None:
     )
     validate_training_correlations(bank_train)
     click.echo("Training correlation validation checks (10-11) passed.")
+    click.echo("All data validation checks (1-11) passed; the data is valid.")
 
 
 if __name__ == "__main__":
