@@ -46,4 +46,4 @@
 - **Feedback**: In `scripts/split_data.py` / `scripts/validation.py`, issue warnings instead of rejecting the dataset when high feature/target correlations are detected.
   - **Source**: Peer review (`@Anh-Nikhrean`, https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/30#issuecomment-7570841288)
   - **Change**: Updated `validate_training_correlations` in `scripts/validation.py` to emit a `UserWarning` and console warning instead of raising `ClickException` when correlation thresholds are exceeded.
-  - **Evidence**: [PR #<PR-A>](https://github.com/UBC-MDS-2026-27/DSCI-522-Group28-bank-term-deposit-predictor/pull/<PR-A>), [`scripts/validation.py`](scripts/validation.py)
+  - **Evidence**: [PR #121](https://github.com/UBC-MDS-2026-27/DSCI-522-Group28-bank-term-deposit-predictor/pull/121), [`scripts/validation.py`](scripts/validation.py)
