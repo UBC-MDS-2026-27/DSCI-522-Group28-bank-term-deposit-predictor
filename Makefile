@@ -25,10 +25,10 @@ data/processed/bank_train.csv data/processed/bank_test.csv &: data/raw/bank_mark
 		--seed 522
 
 # Perform EDA, generate exploratory tables and figures
-results/training_summary.csv results/training_subscription.png results/eda_metrics.csv &: data/processed/bank_train.csv scripts/eda.py src/split_features_target.py src/calculate_subscription_rates.py
+results/training_summary.csv results/training_subscription.png results/eda_metrics.csv &: data/processed/bank_train.csv scripts/eda.py src/split_features_target.py src/calculate_subscription_rates.py src/build_training_summary.py
 	uv run python scripts/eda.py \
 		--training-data data/processed/bank_train.csv \
-		--out-dir results \
+		--out-dir results
 
 # Fit the model and evaluate its performance on test data
 results/bank_model.pickle results/test_performance.csv results/test_metrics.csv results/test_confusion.png &: data/processed/bank_train.csv data/processed/bank_test.csv scripts/fit_and_evaluate.py src/split_features_target.py src/compute_metrics.py
@@ -60,7 +60,7 @@ publish: reports/bank_term_deposit_predictor.html
 
 # Run the pytest test suite
 test:
-	uv run pytest
+	uv run python -m pytest tests/
 
 # Clean Target
 clean:

@@ -8,8 +8,10 @@ import os
 import sys
 
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.build_training_summary import build_training_summary
 from src.split_features_target import split_features_target
 from src.calculate_subscription_rates import calculate_subscription_rates
+
 
 @click.command()
 @click.option(
@@ -45,23 +47,8 @@ def main(training_data: Path, out_dir: Path) -> None:
     X_train, y_train = split_features_target(bank_train, predictor_columns)
 
     # 1. Training summary table (class counts + missing predictor counts)
-    class_counts = y_train.value_counts().reindex(["yes", "no"], fill_value=0)
-    subscription_counts = class_counts.rename(
-        index={"yes": "Subscribed (yes)", "no": "Did not subscribe (no)"}
-    )
-
-    missing_counts = X_train.isna().sum()
-    missing_counts = missing_counts[missing_counts.gt(0)].sort_values(ascending=False)
-    missing_counts.index = "Missing " + missing_counts.index
-
-    training_summary = (
-        pd.concat([subscription_counts, missing_counts]).rename("Count").to_frame()
-    )
-    training_summary.index.name = "Measure"
-    training_summary["Percent of training rows"] = (
-        training_summary["Count"].div(len(y_train)).mul(100).round(1)
-    )
-    training_summary.reset_index().to_csv(out_dir / "training_summary.csv", index=False)
+    training_summary = build_training_summary(X_train, y_train)
+    training_summary.to_csv(out_dir / "training_summary.csv", index=False)
 
     # 2. Subscription rates by prior contact (saved as scalar metrics) and by occupation (bar chart)
     prior_contact_rates = calculate_subscription_rates(bank_train)
@@ -96,6 +83,7 @@ def main(training_data: Path, out_dir: Path) -> None:
     plt.close(fig)
 
     # 3. Scalar metrics for inline text in the report
+    class_counts = y_train.value_counts().reindex(["yes", "no"], fill_value=0)
     majority_label = y_train.value_counts().idxmax()
     eda_metrics = pd.DataFrame(
         [
