@@ -51,3 +51,8 @@
   - **Source**: Peer review (`@Anh-Nikhrean`, https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/30#issuecomment-7570841288)
   - **Change**: Added a binary `previously_contacted` indicator in `scripts/fit_and_evaluate.py`, replaced `-1` in `pdays` with `NaN` (median-imputed and standardized inside the `ColumnTransformer`), and updated the Methods section of `reports/bank_term_deposit_predictor.qmd`.
   - **Evidence**: [PR #122](https://github.com/UBC-MDS-2026-27/DSCI-522-Group28-bank-term-deposit-predictor/pull/122), [`scripts/fit_and_evaluate.py`](scripts/fit_and_evaluate.py)
+
+- **Feedback**: Tune the classification threshold using cross-validation instead of using the default `0.5` threshold given the class imbalance.
+  - **Source**: Peer review (`@Anh-Nikhrean`, https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/30#issuecomment-7570841288)
+  - **Change**: Wrapped the logistic regression pipeline in `TunedThresholdClassifierCV` (5-fold stratified CV maximizing F1 for `"yes"` via `predict_proba`) in `scripts/fit_and_evaluate.py`, saved `best_threshold` to `results/test_metrics.csv`, and updated `reports/bank_term_deposit_predictor.qmd` to report the tuned threshold inline.
+  - **Evidence**: [PR #<PR-NUMBER>](https://github.com/UBC-MDS-2026-27/DSCI-522-Group28-bank-term-deposit-predictor/pull/<PR-NUMBER>), [`scripts/fit_and_evaluate.py`](scripts/fit_and_evaluate.py)
