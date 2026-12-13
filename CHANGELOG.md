@@ -50,4 +50,4 @@
 - **Feedback**: Handle the `pdays == -1` sentinel value ("no previous contact") separately from actual elapsed days instead of passing `-1` directly into `StandardScaler()`.
   - **Source**: Peer review (`@Anh-Nikhrean`, https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/30#issuecomment-7570841288)
   - **Change**: Added a binary `previously_contacted` indicator in `scripts/fit_and_evaluate.py`, replaced `-1` in `pdays` with `NaN` (median-imputed and standardized inside the `ColumnTransformer`), and updated the Methods section of `reports/bank_term_deposit_predictor.qmd`.
-  - **Evidence**: [PR #<PR-B>](https://github.com/UBC-MDS-2026-27/DSCI-522-Group28-bank-term-deposit-predictor/pull/<PR-B>), [`scripts/fit_and_evaluate.py`](scripts/fit_and_evaluate.py)
+  - **Evidence**: [PR #122](https://github.com/UBC-MDS-2026-27/DSCI-522-Group28-bank-term-deposit-predictor/pull/122), [`scripts/fit_and_evaluate.py`](scripts/fit_and_evaluate.py)
