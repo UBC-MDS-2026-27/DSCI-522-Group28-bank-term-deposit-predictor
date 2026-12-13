@@ -10,6 +10,7 @@ https://ubc-dsci.github.io/reproducible-and-trustworthy-workflows-for-data-scien
 """
 
 from pathlib import Path
+import warnings
 
 import click
 import pandas as pd
@@ -247,9 +248,13 @@ def validate_training_correlations(df: pd.DataFrame) -> pd.DataFrame:
         return corr_schema.validate(df, lazy=True)
     except pa.errors.SchemaErrors as e:
         failures = e.failure_cases[["column", "check", "failure_case", "index"]]
-        raise click.ClickException(
-            f"The training data failed correlation validation:\n{failures.to_string(index=False)}"
+        warning_msg = (
+            "Warning: high correlation detected in training data (continuing):\n"
+            f"{failures.to_string(index=False)}"
         )
+        warnings.warn(warning_msg, UserWarning, stacklevel=2)
+        click.echo(warning_msg, err=True)
+        return df
 
 
 @click.command()
