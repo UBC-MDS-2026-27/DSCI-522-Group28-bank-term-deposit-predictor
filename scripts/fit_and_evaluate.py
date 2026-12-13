@@ -5,6 +5,7 @@ import pickle
 
 import click
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 import os
 import sys
@@ -55,7 +56,7 @@ def main(train_data: Path, test_data: Path, out_dir: Path, seed: int) -> None:
     bank_train = pd.read_csv(train_data)
     bank_test = pd.read_csv(test_data)
 
-    numeric_predictors = ["age", "balance", "pdays", "previous"]
+    numeric_predictors = ["age", "balance", "previous"]
     categorical_predictors = [
         "job",
         "marital",
@@ -65,11 +66,20 @@ def main(train_data: Path, test_data: Path, out_dir: Path, seed: int) -> None:
         "loan",
         "poutcome",
     ]
-    predictor_columns = numeric_predictors + categorical_predictors
+    predictor_columns = numeric_predictors + ["pdays"] + categorical_predictors
 
     X_train, y_train = split_features_target(bank_train, predictor_columns)
     X_test, y_test = split_features_target(bank_test, predictor_columns)
 
+    # Separate pdays == -1 ("not previously contacted") from actual elapsed days
+    for X in (X_train, X_test):
+        X["previously_contacted"] = (X["pdays"] != -1).astype(int)
+        X["pdays"] = X["pdays"].astype(float).mask(X["pdays"] == -1, np.nan)
+
+    pdays_preprocessor = make_pipeline(
+        SimpleImputer(strategy="median"),
+        StandardScaler(),
+    )
     categorical_preprocessor = make_pipeline(
         SimpleImputer(strategy="constant", fill_value="missing"),
         OneHotEncoder(handle_unknown="ignore"),
@@ -77,6 +87,8 @@ def main(train_data: Path, test_data: Path, out_dir: Path, seed: int) -> None:
     preprocessor = ColumnTransformer(
         transformers=[
             ("numeric", StandardScaler(), numeric_predictors),
+            ("pdays", pdays_preprocessor, ["pdays"]),
+            ("indicator", "passthrough", ["previously_contacted"]),
             ("categorical", categorical_preprocessor, categorical_predictors),
         ]
     )

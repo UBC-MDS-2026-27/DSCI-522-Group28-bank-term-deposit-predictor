@@ -42,8 +42,12 @@
   - **Change**: Revised the Summary, Introduction, Training Data Exploration, and Discussion sections in `reports/bank_term_deposit_predictor.qmd` to highlight practical telemarketing stakes (call-center capacity, wasted outreach, and precision–recall trade-offs) while preserving all inline metrics, cross-references, and BibTeX citations.
   - **Evidence**: [commit bb14388](https://github.com/UBC-MDS-2026-27/DSCI-522-Group28-bank-term-deposit-predictor/commit/bb14388), [`reports/bank_term_deposit_predictor.qmd`](reports/bank_term_deposit_predictor.qmd)
 
-
 - **Feedback**: In `scripts/split_data.py` / `scripts/validation.py`, issue warnings instead of rejecting the dataset when high feature/target correlations are detected.
   - **Source**: Peer review (`@Anh-Nikhrean`, https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/30#issuecomment-7570841288)
   - **Change**: Updated `validate_training_correlations` in `scripts/validation.py` to emit a `UserWarning` and console warning instead of raising `ClickException` when correlation thresholds are exceeded.
   - **Evidence**: [PR #121](https://github.com/UBC-MDS-2026-27/DSCI-522-Group28-bank-term-deposit-predictor/pull/121), [`scripts/validation.py`](scripts/validation.py)
+
+- **Feedback**: Handle the `pdays == -1` sentinel value ("no previous contact") separately from actual elapsed days instead of passing `-1` directly into `StandardScaler()`.
+  - **Source**: Peer review (`@Anh-Nikhrean`, https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/30#issuecomment-7570841288)
+  - **Change**: Added a binary `previously_contacted` indicator in `scripts/fit_and_evaluate.py`, replaced `-1` in `pdays` with `NaN` (median-imputed and standardized inside the `ColumnTransformer`), and updated the Methods section of `reports/bank_term_deposit_predictor.qmd`.
+  - **Evidence**: [PR #122](https://github.com/UBC-MDS-2026-27/DSCI-522-Group28-bank-term-deposit-predictor/pull/122), [`scripts/fit_and_evaluate.py`](scripts/fit_and_evaluate.py)
