@@ -62,7 +62,7 @@
   - **Change**: Replaced `type=float` with `click.FloatRange(min=0.0, max=1.0, min_open=True, max_open=True)` in `scripts/split_data.py` to reject invalid test-size values and provide a clear error message before calling `train_test_split()`.
   - **Evidence**: [`scripts/split_data.py`](scripts/split_data.py)
 
-- **Feedback**: Remove the unused `Value` import and correct inconsistent keyword argument spacing in `scripts/split_data.py`.
+- **Feedback**: Remove the unused `Value` import and correct inconsistent keyword argument spacing in `scripts/split_data.py` and `scripts/validation.py`.
   - **Source**: Peer review (`@jerushatwinklefrancis`, https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/30)
   - **Change**: Removed the unused `Value` import and standardized code formatting in `scripts/split_data.py` and `scripts/validation.py` to improve readability and consistency.
   - **Evidence**: [`scripts/split_data.py`](scripts/split_data.py), [`scripts/validation.py`](scripts/validation.py)

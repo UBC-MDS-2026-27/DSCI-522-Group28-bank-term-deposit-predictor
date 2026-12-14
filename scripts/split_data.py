@@ -33,7 +33,6 @@ from validation import (
 )
 @click.option(
     "--test-size",
-
     type=click.FloatRange(
         min=0.0, 
         max=1.0, 
