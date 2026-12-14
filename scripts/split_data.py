@@ -33,7 +33,12 @@ from validation import (
 )
 @click.option(
     "--test-size",
-    type=float,
+    type=click.FloatRange(
+        min=0.0, 
+        max=1.0, 
+        min_open=True, 
+        max_open=True,
+    ),
     default=0.2,
     show_default=True,
     help="Proportion of rows to allocate to the test split.",

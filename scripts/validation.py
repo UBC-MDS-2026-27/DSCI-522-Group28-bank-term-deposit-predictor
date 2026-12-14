@@ -1,16 +1,16 @@
 """Validate the raw bank marketing data and training feature correlations.
 
-Runs the 11 data validation checks on the UCI Bank Marketing dataset. Every
-failed check stops execution with an error before any processed data is
-written, because a problem in the raw data needs human inspection before the
-data is used.
+Runs the 11 data validation checks on the UCI Bank Marketing dataset. 
+Failed raw data checks (1-9) stop execution with an error, while failed
+training correlation checks (10-11) issue warnings without stopping
+the workflow.
 
 The checks are numbered as in the data validation checklist:
 https://ubc-dsci.github.io/reproducible-and-trustworthy-workflows-for-data-science/lectures/data-validation.html#data-validation-checklist
 """
 
-from pathlib import Path
 import warnings
+from pathlib import Path
 
 import click
 import pandas as pd
@@ -267,7 +267,12 @@ def validate_training_correlations(df: pd.DataFrame) -> pd.DataFrame:
 )
 @click.option(
     "--test-size",
-    type=float,
+    type=click.FloatRange(
+        min=0.0,
+        max=1.0,
+        min_open=True,
+        max_open=True,
+    ),
     default=0.2,
     show_default=True,
     help="Proportion of rows to allocate to the test split for correlation checks.",
