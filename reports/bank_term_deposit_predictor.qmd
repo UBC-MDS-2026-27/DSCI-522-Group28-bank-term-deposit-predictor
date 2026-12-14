@@ -64,6 +64,7 @@ identified_subscribers = int(test_metrics["identified_subscribers"])
 missed_subscribers = int(test_metrics["missed_subscribers"])
 actual_subscribers = int(test_metrics["actual_subscribers"])
 missed_subscription_rate = test_metrics["missed_subscription_rate"]
+best_threshold = test_metrics["best_threshold"]
 ```
 
 # Summary
@@ -132,7 +133,7 @@ We use F1-score for the "yes" class as our primary metric to evaluate model perf
 
 We use logistic regression to calculate the probability that a client will subscribe to a term deposit. This model choice makes sense because the outcome has two possible values, yes and no, with yes as the positive class.
 
-Because a recorded value of −1 for days since last contact denotes clients with no prior campaign contact rather than an elapsed time, we separate this signal into a binary prior-contact indicator and treat −1 as missing for elapsed days, imputing those entries with the training median before standardization. The pipeline standardizes the remaining numeric predictors, replaces missing categorical values with a “missing” label, and one-hot encodes the categorical predictors. We fit the preprocessor and the model on the training data and reserve the test set for evaluating the final model.
+Because a recorded value of −1 for days since last contact denotes clients with no prior campaign contact rather than an elapsed time, we separate this signal into a binary prior-contact indicator and treat −1 as missing for elapsed days, imputing those entries with the training median before standardization. The pipeline standardizes the remaining numeric predictors, replaces missing categorical values with a “missing” label, and one-hot encodes the categorical predictors. Because the target is imbalanced, we use 5-fold stratified cross-validation on the training set to tune the classification probability threshold for F1-score—selecting a threshold of `{python} f"{best_threshold:.2f}"` instead of the default 0.50—and reserve the test set strictly for final evaluation.
 
 # Results
 
@@ -153,11 +154,11 @@ The majority-class baseline predicts no subscription for every client, giving it
 
 # Discussion
 
-Our results confirm that pre-call client characteristics can meaningfully improve how a bank prioritizes telemarketing outreach. Logistic regression outperformed the majority-class baseline on F1-score, identifying `{python} f"{model_scores['Recall']:.1%}"` of actual subscribers in the test set while achieving `{python} f"{model_scores['Precision']:.1%}"` precision—a substantial lift over the `{python} f"{eda_metrics['training_subscription_rate']:.1%}"` baseline subscription rate. For a call center with limited daily capacity, ranking prospects by predicted probability offers a practical way to focus effort where it is most likely to pay off. At the same time, the `{python} f"{missed_subscription_rate:.1%}"` missed-subscription rate shows that a strict cutoff would leave many willing customers uncontacted if the bank has capacity to call more broadly.
+Our results confirm that pre-call client characteristics can meaningfully improve how a bank prioritizes telemarketing outreach. Logistic regression outperformed the majority-class baseline on F1-score, identifying `{python} f"{model_scores['Recall']:.1%}"` of actual subscribers in the test set while achieving `{python} f"{model_scores['Precision']:.1%}"` precision—a substantial lift over the `{python} f"{eda_metrics['training_subscription_rate']:.1%}"` baseline subscription rate. For a call center with limited daily capacity, ranking prospects by predicted probability offers a practical way to focus effort where it is most likely to pay off. At the same time, the `{python} f"{missed_subscription_rate:.1%}"` missed-subscription rate shows that even this tuned cutoff would leave many willing customers uncontacted if the bank has capacity to call more broadly.
 
 The data comes from one Portuguese banking institution, and the test set is a random sample of the same dataset. The model may perform differently for different campaigns or other banking institutions. The results show who subscribed among the clients the bank called. They do not necessarily tell us whether calling increased subscriptions. To estimate whether the calls increased subscriptions, a future study could randomly assign clients to a call group or a no-call control group and compare their subscription rates [@soltys2015].
 
-Future work could compare logistic regression with a different baseline, such as predicting subscription for clients whose previous campaign outcome was successful, and with other models such as random forests. We could use cross-validation to test whether adjusting the classification threshold or giving more weight to the subscription class improves F1. We could also compare how many subscribers each model identifies for a fixed number of calls. Finally, we could gather data from different banks and time periods to see whether the results hold across institutions and campaigns.
+Future work could compare logistic regression with a different baseline, such as predicting subscription for clients whose previous campaign outcome was successful, and with other models such as random forests. We could use cross-validation to test whether giving more weight to the subscription class improves F1. We could also compare how many subscribers each model identifies for a fixed number of calls. Finally, we could gather data from different banks and time periods to see whether the results hold across institutions and campaigns.
 
 # References
 

@@ -12,8 +12,14 @@ import sys
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import ConfusionMatrixDisplay, confusion_matrix
+from sklearn.metrics import (
+    ConfusionMatrixDisplay,
+    confusion_matrix,
+    f1_score,
+    make_scorer,
+)
 from sklearn.pipeline import make_pipeline
+from sklearn.model_selection import StratifiedKFold, TunedThresholdClassifierCV
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
@@ -92,9 +98,18 @@ def main(train_data: Path, test_data: Path, out_dir: Path, seed: int) -> None:
             ("categorical", categorical_preprocessor, categorical_predictors),
         ]
     )
-    model = make_pipeline(
+    base_model = make_pipeline(
         preprocessor,
         LogisticRegression(max_iter=1000, random_state=seed),
+    )
+    f1_pos_scorer = make_scorer(f1_score, pos_label="yes", zero_division=0)
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
+    model = TunedThresholdClassifierCV(
+        estimator=base_model,
+        scoring=f1_pos_scorer,
+        response_method="predict_proba",
+        cv=cv,
+        random_state=seed,
     )
     model.fit(X_train, y_train)
 
@@ -129,6 +144,7 @@ def main(train_data: Path, test_data: Path, out_dir: Path, seed: int) -> None:
                 "missed_subscribers": int(missed_subscribers),
                 "actual_subscribers": actual_subscribers,
                 "missed_subscription_rate": missed_subscription_rate,
+                "best_threshold": float(model.best_threshold_),
             }
         ]
     )
@@ -143,7 +159,9 @@ def main(train_data: Path, test_data: Path, out_dir: Path, seed: int) -> None:
     plt.savefig(out_dir / "test_confusion.png", dpi=300)
     plt.close()
 
-    click.echo(f"Saved model and evaluation outputs to {out_dir}")
+    click.echo(
+        f"Saved model (tuned threshold={model.best_threshold_:.3f}) and evaluation outputs to {out_dir}"
+    )
 
 
 if __name__ == "__main__":
