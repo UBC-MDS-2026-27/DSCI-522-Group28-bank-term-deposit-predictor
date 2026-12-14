@@ -16,8 +16,8 @@ git clone https://github.com/UBC-MDS-2026-27/DSCI-522-Group28-bank-term-deposit-
 cd DSCI-522-Group28-bank-term-deposit-predictor
 ```
 
-### 1. Set up your SSH key
-SSH key is needed only for the remote Positron/container workflow
+### 1. Set up your SSH key (optional for remote access)
+SSH key is needed only when connecting to the Docker container through SSH or Positron Remote SSH.
 
 If you don't already have an SSH key at `~/.ssh/id_ed25519.pub`, run the following command and press Enter to accept the default location:
 

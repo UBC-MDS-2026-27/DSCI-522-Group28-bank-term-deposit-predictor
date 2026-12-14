@@ -56,3 +56,23 @@
   - **Source**: Peer review (`@Anh-Nikhrean`, https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/30#issuecomment-7570841288)
   - **Change**: Wrapped the logistic regression pipeline in `TunedThresholdClassifierCV` (5-fold stratified CV maximizing F1 for `"yes"` via `predict_proba`) in `scripts/fit_and_evaluate.py`, saved `best_threshold` to `results/test_metrics.csv`, and updated `reports/bank_term_deposit_predictor.qmd` to report the tuned threshold inline.
   - **Evidence**: [PR #123](https://github.com/UBC-MDS-2026-27/DSCI-522-Group28-bank-term-deposit-predictor/pull/123), [`scripts/fit_and_evaluate.py`](scripts/fit_and_evaluate.py)
+
+  - **Feedback**: Restrict the `--test-size` option in `scripts/split_data.py` to valid proportions strictly between 0 and 1.
+  - **Source**: Peer review (`@jerushatwinklefrancis`, https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/30)
+  - **Change**: Replaced `type=float` with `click.FloatRange(min=0.0, max=1.0, min_open=True, max_open=True)` in `scripts/split_data.py` to reject invalid test-size values and provide a clear error message before calling `train_test_split()`.
+  - **Evidence**: [`scripts/split_data.py`](scripts/split_data.py)
+
+- **Feedback**: Remove the unused `Value` import and correct inconsistent keyword argument spacing in `scripts/split_data.py`.
+  - **Source**: Peer review (`@jerushatwinklefrancis`, https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/30)
+  - **Change**: Removed the unused `Value` import and standardized code formatting in `scripts/split_data.py` and `scripts/validation.py` to improve readability and consistency.
+  - **Evidence**: [`scripts/split_data.py`](scripts/split_data.py), [`scripts/validation.py`](scripts/validation.py)
+
+- **Feedback**: Clarify that SSH-key creation is only required for the remote Positron/container workflow rather than the basic analysis workflow.
+  - **Source**: Peer review (`@jerushatwinklefrancis`, https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/30)
+  - **Change**: Updated `README.md` to clarify that SSH-key setup is optional for users who do not require remote container access.
+  - **Evidence**: [`README.md`](README.md)
+
+- **Feedback**: Include institutional affiliations for all authors in the report metadata.
+  - **Source**: Peer review (`@jerushatwinklefrancis`, https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/30)
+  - **Change**: Added the Master of Data Science program at the University of British Columbia as the institutional affiliation for all four authors in the YAML header of `reports/bank_term_deposit_predictor.qmd`.
+  - **Evidence**: [PR #103](https://github.com/UBC-MDS-2026-27/DSCI-522-Group28-bank-term-deposit-predictor/pull/103), [`reports/bank_term_deposit_predictor.qmd`](reports/bank_term_deposit_predictor.qmd)
